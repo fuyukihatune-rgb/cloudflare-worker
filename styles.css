@@ -1,0 +1,723 @@
+/*
+ * Fuyuki Ishikawa's Portfolio Site Stylesheet
+ *
+ * このファイルはサイト全体のデザインを定義しています。
+ * 変数、グローバルスタイル、各コンポーネントのスタイル、レスポンシブ対応などが含まれます。
+ */
+
+
+/* ==========================================================================
+   1. CSS変数定義 (Custom Properties)
+   ========================================================================== */
+
+/*
+ * :root セレクタを使用して、ドキュメント全体で利用可能なCSS変数を定義します。
+ * 色、フォント、余白などの値を一元管理することで、デザインの変更や一貫性の維持が容易になります。
+ */
+:root{
+  /* 色に関する変数 */
+  --surface: rgba(255, 255, 255, 0.85); /* 半透明の背景色 */
+  --blur: 12px;                        /* 背景のぼかし具合 */
+  --border-color: rgba(0, 0, 0, 0.05); /* ボーダーの色 */
+  --header-shadow: 0 4px 20px rgba(0,0,0,0.08); /* ヘッダーの影 */
+  --pastel-blue:#bfeeff;               /* パステルブルー */
+  --pastel-blue-600: #7ed0ff;          /* 濃いパステルブルー */
+  --fg: #2d3748;                       /* 前景色（主要なテキストの色） */
+  --muted: #718096;                    /* 補足的なテキストの色 */
+  --card-bg:linear-gradient(180deg,#ffffff,#f7fdff); /* カードの背景グラデーション */
+
+  /* レイアウトと装飾に関する変数 */
+  --radius:14px;                      /* 角の丸み */
+  --shadow: 0 10px 24px rgba(47,128,237,0.06); /* 一般的な影 */
+  font-synthesis: none;               /* ブラウザによるフォントの合成を無効化 */
+}
+
+
+/* ==========================================================================
+   2. グローバルスタイル
+   ========================================================================== */
+
+/*
+ * サイト全体に適用される基本的なスタイルを定義します。
+ * スムーズスクロール、フォント、基本的なタイポグラフィなど。
+ */
+html {
+  /*
+   * 背景に非常に淡いグラデーションを追加し、サイト全体の質感を向上させます。
+   * 白背景の単調さをなくし、深みを与えます。
+   */
+  background: linear-gradient(180deg, #f7fbff, #ffffff);
+  scroll-behavior: smooth; /* アンカーリンクへのスムーズなスクロールを有効化 */
+}
+
+body{
+  padding-top: 90px; /* 固定ヘッダー分のスペースを確保 */
+  margin: 0; /* ブラウザのデフォルトマージンをリセットし、不要な隙間をなくす */
+  font-family: "Noto Sans JP", sans-serif; /* 基本フォント */
+  font-size: 16px; /* 基本の文字サイズを明示的に指定 */
+  color:var(--fg);
+  font-weight: 400;
+  line-height: 1.75; /* 全体の行間を広げ、可読性を向上 */
+  -webkit-font-smoothing:antialiased; /* フォントのアンチエイリアスを有効化（macOS/iOS） */
+  -moz-osx-font-smoothing:grayscale; /* フォントのアンチエイリアスを有効化（macOS） */
+}
+
+h1,h2,h3,h4 {
+  font-family: 'M PLUS Rounded 1c', sans-serif; /* 見出し用フォント */
+  font-weight: 700;
+  letter-spacing: 0.03em; /* 文字間隔を少し広げる */
+  color: #1a2b6b;
+  line-height: 1.4;
+}
+
+
+/* ==========================================================================
+   ヘッダー革命
+   ========================================================================== */
+
+/*
+ * ヘッダーを画面上部に固定し、フルワイドのガラス風デザインに変更。
+ * スクロールに応じて表示/非表示が切り替わるための土台を定義します。
+ */
+header.appbar {
+  position: fixed; /* 画面にヘッダーを固定 */
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--header-shadow);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  transition: transform 0.3s ease-in-out; /* 表示/非表示アニメーション */
+}
+.appbar.appbar--hidden {
+  transform: translateY(-100%); /* ヘッダーを画面外へ移動 */
+}
+.appbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  max-width: 1080px; /* ヘッダー内のコンテンツ幅を制限 */
+  margin: 0 auto;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 18px; /* ロゴとブランド名の間の余白を微調整 */
+}
+.logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  object-fit: cover;
+}
+.brand-title h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.brand-title p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.icon-btn {
+  border: 1px solid #e2e8f0;
+  background: white;
+  color: #4a5568;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  cursor: pointer;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+.icon-btn img {
+  filter: invert(0.4); /* アイコンの色を少し濃くして視認性を向上 */
+  transition: filter 0.2s ease;
+}
+.icon-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+/* ==========================================================================
+   3. ヒーローセクション
+   ========================================================================== */
+
+/*
+ * サイトのメインビジュアルとなるセクションのスタイル。
+ * 背景のグラデーションアニメーションや、テキスト、ボタンの配置を定義します。
+ */
+@keyframes gradient-animation {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+/* ヒーローとコンタクトセクションで共通の背景アニメーションを定義 */
+.animated-gradient-bg {
+  background: linear-gradient(135deg, #a8c0ff, #c9a8ff, #89cff0, #b19cd9);
+  background-size: 400% 400%;
+  animation: gradient-animation 18s ease infinite;
+}
+.hero-section {
+  color: white;
+  padding: 80px 20px;
+  margin: 0;
+}
+.hero-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 40px;
+  align-items: center;
+  text-align: center;
+}
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: 700;
+  margin: 0 0 16px 0;
+  line-height: 1.1;
+}
+.hero-subtitle {
+  font-size: 1.5rem;
+  font-weight: 300;
+  margin: 0 0 24px 0;
+  opacity: 0.9;
+}
+.hero-description {
+  font-size: 1.1rem;
+  line-height: 1.75; /* 全体の行間設定に合わせる */
+  margin: 0 0 40px 0;
+  opacity: 0.9;
+}
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+
+/* ==========================================================================
+   4. 汎用コンポーネント (ボタンなど)
+   ========================================================================== */
+
+.btn-primary, .btn-secondary {
+  padding: 14px 28px;
+  border-radius: 50px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+.btn-primary {
+  background: white;
+  color: #8a9ff0;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+.btn-secondary {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  border: 2px solid rgba(255,255,255,0.3);
+}
+.btn-secondary:hover {
+  background: rgba(255,255,255,0.3);
+  transform: translateY(-2px);
+}
+.btn-outline {
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: transparent;
+  color: #2d3748;
+  border: 2px solid #cbd5e1;
+  font-weight: 600;
+  transition: all .2s ease;
+}
+.btn-outline:hover { background:#f8fafc; transform: translateY(-2px); }
+
+
+/* ==========================================================================
+   5. インフォメーションカード
+   ========================================================================== */
+
+.info-cards {
+  max-width: 1200px;
+  margin: 60px auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+}
+.info-cards .card {
+  background: white;
+  padding: 40px 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  text-align: center;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(0,0,0,0.05);
+}
+.info-cards .card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+.card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, #e0c3fc, #8ec5fc);
+  border-radius: 18px;
+  font-size: 3rem;
+  margin-bottom: 20px;
+  color: white;
+}
+.info-cards .card h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 16px 0;
+  color: #2d3748;
+}
+.info-cards .card p {
+  color: #718096;
+  line-height: 1.6;
+  margin: 0;
+}
+
+
+/* ==========================================================================
+   6. 各セクションのスタイル
+   ========================================================================== */
+
+/* --- 汎用セクションスタイル --- */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.section-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  text-align: center;
+  margin: 0 0 60px 0;
+  color: #2d3748;
+}
+
+/* --- Aboutセクション --- */
+.about-section {
+  padding: 80px 0;
+  background: #fcfdff;
+}
+.about-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+.about-description {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: #4a5568;
+  margin-bottom: 40px;
+}
+.about-highlights {
+  display: grid;
+  gap: 30px;
+}
+/* PC表示ではハイライトカードを横並びに */
+@media (min-width: 769px) {
+  .about-highlights {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.highlight {
+  background: white;
+  padding: 40px 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  border: 1px solid rgba(0,0,0,0.05);
+}
+/* Aboutセクションのカードにもホバーエフェクトを追加 */
+.highlight:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+}
+.highlight h4 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+  color: #2d3748;
+}
+.highlight p {
+  color: #4a5568;
+  line-height: 1.6;
+  margin: 0 0 16px 0;
+}
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.link {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 500;
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+/* --- noteセクション --- */
+.note-section {
+  padding: 80px 0;
+  background: #fcfdff;
+}
+.note-header { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.note-controls { display:flex; gap:12px; flex-wrap:wrap; }
+.note-list.cards { 
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap:24px; 
+  margin-top:12px; 
+}
+.note-item { 
+  background:#fff; 
+  border:1px solid rgba(0,0,0,0.05); 
+  border-radius: 20px; /* 他のカードと統一するため角丸を再適用 */
+  box-shadow:0 10px 30px rgba(0,0,0,0.08); 
+  transition: all 0.3s ease; 
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+.note-item:hover { 
+  transform: translateY(-8px); 
+  box-shadow:0 20px 40px rgba(0,0,0,0.12); 
+}
+.note-item-content {
+  flex-grow: 1;
+}
+.note-item-title {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #1a2b6b;
+  margin: 0 0 8px 0;
+  /*
+   * 複数行にわたるテキストを省略（"..."）するためのスタイル。
+   * この方法は非標準ですが、主要なブラウザで広くサポートされている最も信頼性の高い手法です。
+   * エディタが警告を出すことがありますが、意図的な記述です。
+   */
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* 表示する行数を2行に制限 */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.note-item-excerpt {
+  font-size: 0.95rem; /* 抜粋文の文字サイズを少し大きくして読みやすく */
+  color: #4a5568;
+  line-height: 1.7; /* 行間を調整 */
+  margin: 0 0 12px 0;
+  /* 上記のタイトルと同様に、3行でテキストを省略 */
+  display: -webkit-box;
+  -webkit-line-clamp: 3; /* 表示する行数を3行に制限 */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.new-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #c82a54;
+  background: #ffe4e9;
+  border-radius: 999px;
+}
+.note-item-meta {
+  font-size: 0.8rem; color: #718096;
+}
+.note-item-content + .read-btn {
+  margin-top: 16px;
+}
+.note-header .section-title {
+  margin: 0;
+  text-align: left;
+}
+.note-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.note-pagination { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:32px; }
+.page-info { font-size:14px; color:#64748b; font-weight:500; }
+
+/* --- サイト内リーダー (モーダル) --- */
+.modal-overlay{ position:fixed; inset:0; background:rgba(14,23,38,.55); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; z-index:1000 }
+.modal{ width:min(920px, 92vw); max-height:86vh; background:#fff; border:1px solid rgba(0,0,0,0.05); border-radius:20px; box-shadow:0 20px 40px rgba(0,0,0,0.2); display:flex; flex-direction:column; overflow:hidden }
+.modal-header{ display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid #eef2f8; gap:12px }
+.modal-title{ margin:0; font-size:18px; font-weight:700; color:#0f172a; line-height:1.4 }
+.modal-meta{ font-size:12px; color:#64748b }
+.modal-close{ border:none; background:transparent; font-size:1.5rem; padding:4px; cursor:pointer; color:#64748b; line-height:1; }
+.modal-body{ padding:24px 30px; overflow:auto }
+.modal-body {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: #333;
+}
+.modal-body h1, .modal-body h2, .modal-body h3, .modal-body h4 {
+  margin: 2.5rem 0 1.2rem;
+  line-height: 1.3;
+  color: #1a2b6b;
+}
+.modal-body p { margin-bottom: 1.5rem; }
+.modal-body a { color: #667eea; text-decoration: underline; }
+.modal-body ul, .modal-body ol { padding-left: 2rem; margin-bottom: 1.5rem; }
+.modal-body blockquote { border-left: 3px solid #667eea; padding-left: 1.5rem; margin: 1.5rem 0; color: #64748b; font-style: italic; }
+.modal-body img{ max-width:100%; height:auto }
+.read-btn{ background: white; color: #1a2b6b; border: none; padding: 12px 24px; border-radius: 50px; font-weight: 700; box-shadow: 0 5px 15px rgba(0,0,0,0.2); cursor: pointer; white-space: nowrap; }
+.read-btn:hover{ transform: translateY(-2px); box-shadow:0 8px 22px rgba(18,28,45,.08) }
+
+/* --- Contactセクション --- */
+.contact-section {
+  padding: 80px 0;
+  color: white;
+}
+.contact-section .section-title {
+  color: white;
+}
+.contact-section .container { display:flex; flex-direction:column; align-items:center; }
+.contact-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:30px; width:100%; max-width: 900px; }
+.contact-item {
+  background: rgba(255,255,255,0.1);
+  padding: 30px;
+  border-radius: 15px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.contact-item:hover {
+  background: rgba(255,255,255,0.2);
+  transform: translateY(-8px); /* 他のカードと統一したホバーエフェクトを追加 */
+  box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+}
+.contact-icon {
+  height: 40px;
+  width: 40px;
+  margin-bottom: 16px;
+  filter: invert(1) opacity(0.8);
+}
+.contact-item h3 {
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+}
+.contact-item a {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+}
+.contact-item a:hover {
+  text-decoration: underline;
+}
+.contact-item span {
+  font-weight: 500;
+}
+
+/* --- フッター --- */
+.site-footer {
+  background: linear-gradient(135deg, #232a4b, #302042);
+  color: #a0aec0;
+  padding: 60px 0 40px;
+  font-size: 0.9rem;
+}
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin-bottom: 40px;
+}
+.footer-brand {
+  color: white;
+  opacity: 0.8;
+  flex-grow: 1;
+  text-align: center;
+}
+.footer-brand p {
+  font-size: 1.1rem;
+  font-style: italic;
+  margin: 0;
+}
+.footer-brand cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+.footer-copyright {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 30px;
+  text-align: center;
+  color: #718096;
+}
+/* フッターの雪ボタン */
+.footer-controls {
+  display: flex;
+  gap: 10px;
+}
+.footer-snow-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  padding: 0;
+  line-height: 1;
+}
+.footer-snow-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.1);
+}
+
+
+/* ==========================================================================
+   7. レスポンシブ対応
+   ========================================================================== */
+
+/*
+ * メディアクエリを使用して、特定の画面幅（主にスマートフォン）での
+ * レイアウト調整を行います。
+ */
+@media (max-width: 768px) {
+  /* スマホ表示ではヘッダーを中央揃えにし、アイコンを非表示に */
+  .appbar-inner {
+    justify-content: center;
+  }
+  .appbar .actions {
+    display: none;
+  }
+  /* スマホ表示でモーダルヘッダーが崩れるのを防ぐ */
+  .modal-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .modal-header > div:last-child {
+    display: flex;
+    align-self: flex-end;
+    gap: 8px;
+  }
+
+  /* 各セクションのレイアウト調整 */
+  .hero-content { text-align: center; }
+  .footer-content { justify-content: center; text-align: center; }
+  .hero-title {
+    font-size: 2.5rem;
+  }
+  .info-cards {
+    grid-template-columns: 1fr;
+    margin: 40px auto;
+  }
+  .section-title {
+    font-size: 2rem;
+  }
+  .about-section, .note-section, .contact-section {
+    padding: 60px 0;
+  }
+}
+
+
+/* ==========================================================================
+   8. その他のスタイル
+   ========================================================================== */
+
+/* --- カスタムスクロールバー --- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.05);
+}
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* ==========================================================================
+   9. ユーティリティ
+   ========================================================================== */
+
+/* 雪のエフェクト用Canvasのスタイル */
+#snow {
+  /* 
+   * canvasがレイアウトに影響を与えないように、画面に固定します。
+   * これにより、ページの最下部に意図しない隙間ができる問題を完全に解決します。
+   */
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none; /* クリックなどの操作を背後の要素に透過させる */
+}
+
+/* 雪のエフェクト用スタイル */
+.flake {
+  position: fixed;
+  top: -20px; /* 画面外から開始 */
+  color: #f8fbff;
+  font-size: 18px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  z-index: 9999;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.15));
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.flake.sway {
+  animation-name: fall, sway;
+  animation-timing-function: linear, ease-in-out;
+}
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+@keyframes sway {
+  0% { transform: translateX(0px); }
+  50% { transform: translateX(20px); }
+  100% { transform: translateX(0px); }
+}

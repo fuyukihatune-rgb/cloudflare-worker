@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>404 — 雪に埋もれたページ</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ページ固有の軽いスタイル */
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:32px; background:linear-gradient(180deg,#f7fbff,#ffffff); }
+    .nf { max-width:820px; text-align:center; background:rgba(255,255,255,0.95); border:1px solid var(--line); border-radius:20px; padding:40px; box-shadow:var(--shadow-2); }
+    .nf h1 { font-size:40px; margin:0 0 8px; }
+    .nf p { margin:6px 0 18px; color:var(--muted); }
+    .nf .home { display:inline-flex; gap:10px; align-items:center; padding:10px 16px; background:var(--primary); color:var(--on-primary); border-radius:999px; text-decoration:none; }
+    .nf .muted { color:var(--muted); font-size:13px; margin-top:12px; }
+    .snow-toggle { margin-left:12px; background:#fff; color:var(--fg); border:1px solid var(--line); padding:8px 12px; border-radius:999px; cursor:pointer; }
+    /* 小さな雪アニメ（このページ内のみ） */
+    /* 雪を見やすく調整：やや大きめで明るく、ゆっくり降る */
+    .flake { position:fixed; top:-12px; color:#f8fbff; font-size:18px; pointer-events:none; will-change:transform,opacity; z-index:9999; text-shadow:0 2px 6px rgba(0,0,0,.18); filter:drop-shadow(0 2px 6px rgba(0,0,0,.12)); }
+    @keyframes fall { to { transform: translateY(115vh) rotate(360deg); opacity:0.9; } }
+    @keyframes sway { 0% { transform: translateX(0); } 50% { transform: translateX(20px); } 100% { transform: translateX(0); } }
+    .flake.sway { animation-name: fall, sway; animation-timing-function: linear, ease-in-out; animation-iteration-count: 1, infinite; animation-fill-mode: forwards; }
+    .credits { margin-top:18px; font-size:13px; color:#6b7280; }
+    /* note セクション */
+    .note { text-align:left; margin-top:20px; border-top:1px dashed #e6eef8; padding-top:18px; }
+    .note h2 { margin:0 0 10px; font-size:18px; color:#0f172a; }
+    .note-list { display:flex; flex-direction:column; gap:8px; }
+    .note-item { display:flex; gap:10px; align-items:center; font-size:15px; color:#0b1220; }
+    .badge.new { background:#ef4444; color:#fff; padding:4px 8px; border-radius:999px; font-size:12px; margin-left:8px; }
+    .note-actions { margin-top:12px; }
+    .note-actions .home { background:linear-gradient(90deg,#2563eb,#7c3aed); }
+  </style>
+</head>
+<body>
+  <main class="nf">
+    <h1>404 — 雪に埋もれました</h1>
+    <p>このページはどこかで雪に埋もれてしまったようです。探検隊（リンク）を送っても見つからないかもしれません。</p>
+
+    <div>
+      <a class="home" href="index.html" aria-label="ホームへ戻る">🏠 ホームへ戻る</a>
+      <button class="snow-toggle" id="toggleSnow">雪を降らせる ❄️</button>
+    </div>
+
+    <p class="muted">提案: URL をもう一度確認するか、トップページから探してみてください。</p>
+
+    <p class="credits">石川芙雪のサイトで迷子になった雪よ。ときどき、声つきで帰ってきます。</p>
+
+
+
+  <script>
+    // 小さな雪エフェクト（このページ限定・軽量）
+    (function () {
+      const btn = document.getElementById('toggleSnow');
+      let running = false;
+      let handles = [];
+
+      function makeFlake() {
+        const el = document.createElement('div');
+        el.className = 'flake';
+        el.textContent = '❄';
+        // 見やすさ向上：大きさ・速度を調整し、横揺れクラスをランダム付与
+        const size = 12 + Math.random()*26;
+        el.style.left = Math.random()*100 + 'vw';
+        el.style.fontSize = size + 'px';
+        el.style.opacity = 0.85 + Math.random()*0.15;
+        const duration = 8 + Math.random()*10; // ゆっくり落ちる
+        el.style.animation = `fall ${duration}s linear`;
+        if (Math.random() > 0.5) el.classList.add('sway');
+        el.style.transform = `translateY(-12vh) rotate(${Math.random()*360}deg)`;
+        document.body.appendChild(el);
+        handles.push(el);
+        // 自動削除
+        setTimeout(()=> { el.remove(); handles = handles.filter(h=>h!==el); }, 20000);
+      }
+
+      let timer;
+      btn.addEventListener('click', () => {
+        running = !running;
+        btn.textContent = running ? '雪を止める ⛅' : '雪を降らせる ❄️';
+        if (running) {
+          // burst immediately
+          for (let i=0;i<8;i++) makeFlake();
+          timer = setInterval(makeFlake, 350);
+        } else {
+          clearInterval(timer);
+          // 残骸を素早く消す
+          handles.forEach(h => h.remove());
+          handles = [];
+        }
+      });
+    })();
+    // note RSS を取得して表示（CORS に注意: ブラウザ直アクセスはブロックされる場合あり）
+    (function () {
+      const list = document.getElementById('noteList');
+      // USERNAME を適切な note ユーザー名に置き換えてください
+      const noteUsername = 'ncc1030';
+      const rssUrl = `https://note.com/${noteUsername}/rss`;
+      // クロスオリジン制約回避のための公開プロキシを利用（デモ用）
+      const proxy = 'https://api.allorigins.win/raw?url=';
+
+      function showError(msg, err) {
+        list.textContent = 'note の取得に失敗しました。' + msg;
+        console.error('note fetch error:', err);
+      }
+
+      fetch(proxy + encodeURIComponent(rssUrl))
+        .then(res => {
+          if (!res.ok) throw new Error('プロキシ応答が不正: ' + res.status);
+          return res.text();
+        })
+        .then(xmlText => {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(xmlText, 'application/xml');
+          const items = Array.from(doc.querySelectorAll('item')).slice(0, 8);
+          if (!items.length) {
+            showError('（取得は成功したが記事が見つかりません）');
+            return;
+          }
+          list.innerHTML = '';
+          const now = Date.now();
+          const cutoff = 48 * 60 * 60 * 1000; // 48時間
+          items.forEach(item => {
+            const title = item.querySelector('title')?.textContent || '（無題）';
+            const link = item.querySelector('link')?.textContent || `https://note.com/${noteUsername}`;
+            const pub = item.querySelector('pubDate')?.textContent;
+            const li = document.createElement('div');
+            li.className = 'note-item';
+            const a = document.createElement('a');
+            a.href = link;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.textContent = title;
+            li.appendChild(a);
+            if (pub) {
+              const t = Date.parse(pub);
+              if (!isNaN(t) && (now - t) <= cutoff) {
+                const b = document.createElement('span');
+                b.className = 'badge new';
+                b.textContent = 'NEW';
+                li.appendChild(b);
+              }
+            }
+            list.appendChild(li);
+          });
+          // 「全記事読む」リンクを note ページに設定
+          const readAll = document.getElementById('readAll');
+          readAll.href = `https://note.com/${noteUsername}`;
+        })
+        .catch(err => {
+          // ブラウザから直接 note の RSS を取ると CORS エラーになることが多いです。
+          showError('（CORS によるブロックなどが原因の可能性があります。サーバー側プロキシ経由での取得を推奨します）', err);
+        });
+    })();
+  </script>
+</body>
+</html>
